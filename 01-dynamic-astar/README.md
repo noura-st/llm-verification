@@ -63,23 +63,36 @@ the quarantine term. That is `src/dynamic_astar_fixed.py`.
 
 ## What the numbers say
 
-12 scenarios, 20 to 50 nodes, three volatility levels. Comparing the raw LLM path
-against the corrected one:
+12 scenarios, 20 to 150 nodes, four volatility levels:
 
-| Scenario | Nodes | Volatility | Static A\* | Corrected | Raw LLM | Gap |
-|---|---|---|---|---|---|---|
-| S1 | 20 | low | 39.33 | 38.91 | 39.33 | 1.07% |
-| S2 | 20 | medium | 77.03 | 45.33 | 77.03 | 69.92% |
-| S3 | 20 | high | 64.51 | 33.61 | 64.51 | 91.94% |
-| S5 | 50 | medium | 139.19 | 111.56 | 127.16 | 13.98% |
+| Scenario | Nodes | Volatility | Static A\* | Corrected | Raw LLM | Static gap | LLM gap |
+|---|---|---|---|---|---|---|---|
+| S1 | 20 | low | 39.33 | 38.91 | 39.33 | 1.07% | 1.07% |
+| S2 | 20 | medium | 77.03 | 45.33 | 77.03 | 69.92% | 69.92% |
+| S3 | 20 | high | 64.51 | 33.61 | 64.51 | 91.94% | 91.94% |
+| S5 | 50 | medium | 139.19 | 111.56 | 127.16 | 24.76% | 13.98% |
+| S9 | 100 | high | 388.77 | 181.39 | 373.18 | 114.33% | 105.73% |
+| S10 | 100 | very high | 384.04 | 184.35 | 403.07 | 108.32% | **118.64%** |
+| S12 | 150 | very high | 668.12 | 276.00 | 577.23 | 142.07% | 109.14% |
 
-The pattern is the interesting part: **the error grows with volatility.** In a calm
-network the raw version is fine (1% off). Under a volatile alarm it is off by 92%.
-A model that looks correct in the easy scenario and fails in the hard one is the worst
-kind, because the easy test passes.
+The corrected model wins every scenario, which is the expected result and the
+least interesting part. The interesting parts are these:
 
-Note also that static A\* (Model A) does better than the raw LLM on S2 and S3 — the
-LLM's "improvement" over a naive baseline was actually a regression.
+**The gap grows with volatility.** 1% at low volatility, 92% at high on the small
+graph, 142% on the large one. A model that looks fine in the calm case and fails
+under load is the worst kind, because the easy test passes.
+
+**The raw LLM sometimes beats the static baseline, sometimes loses to it.** On
+S4 it is 12.5% off against static's 49.8% — because it does react to the alarm,
+just not to the state history. On S10 it is *worse* than static: 118.6% against
+108.3%. The model carries part of the idea and applies it wrongly, which is more
+dangerous than not having it, because it looks like an improvement.
+
+**Model A and Model D return the same path in S1–S3 and S7.** Static A\* ignores
+the alarm entirely and the raw LLM only tracks `node`, so on small graphs they
+converge on the same route. The difference only appears once the graph is large
+enough for the state history to matter — which is exactly the regime you would
+want a test to cover, and exactly the one a small test set misses.
 
 ## Files
 
@@ -96,13 +109,13 @@ figures/optimality_gap.png     the gap, which is the real result
 
 ```bash
 cd 01-dynamic-astar/src
-pip install numpy pandas matplotlib
+pip install numpy pandas matplotlib seaborn
 python fixed_code.py
 ```
 
-Generates the synthetic topologies, runs all 12 scenarios and writes
-`results_reproduced.csv` plus the three figures. The original `results/results.csv`
-is left untouched — the numbers in the table above come from it.
+Generates the synthetic topologies, runs all 12 scenarios and writes `results.csv`
+plus the three figures. Running it reproduces the table above cell for cell — the
+committed `results/results.csv` and a fresh run agree on all 72 values.
 
 ## What I would do differently
 

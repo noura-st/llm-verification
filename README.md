@@ -1,63 +1,76 @@
 # Verifying LLM Output with Classical AI
 
-Six experiments on one question: **when an LLM writes the algorithm, how do you
-know it is right?**
+Six experiments on one question: **when a language model writes the algorithm, how
+do you know it is right?**
 
-Each experiment takes a classical AI technique, asks a language model to implement
-it, then finds the specific ways the generated code fails — wrong state
-representation, static heuristics where they should be dynamic, missing cost terms,
-infinite recursion — fixes them, and measures the difference.
+Each one takes a classical AI technique, has a model implement it, finds the
+specific ways that implementation is wrong — wrong state representation, static
+heuristics where they should be dynamic, missing cost terms, unguarded recursion —
+fixes them, and measures what the fix was worth.
 
 Every experiment ships the broken version next to the fixed one, an error log with
-a code per failure, the result table, and the figures.
+a code per failure, the result table, and the figures the code generates.
 
-| # | Experiment | Technique | What the LLM got wrong |
+| # | Experiment | Technique | What the model got wrong |
 |---|---|---|---|
-| [01](01-dynamic-astar) | Dynamic A* under an IDS alarm | A*, dynamic cost, quarantine penalty | State was `node`, not `(node, step, alarm)` → sub-optimal paths |
-| [02](02-weighted-csp) | Zero-trust access policies | Weighted CSP, MRV + forward checking | No hard/soft split, no cost function → infinite loop |
+| [01](01-dynamic-astar) | Dynamic A* under an IDS alarm | A*, dynamic cost, quarantine penalty | State was `node`, not `(node, step, alarm)` → paths that turn expensive halfway |
+| [02](02-weighted-csp) | Zero-trust access policies | Weighted CSP, MRV + forward checking | No hard/soft split, no cost objective, no time limit → never terminates |
 | [03](03-minimax-alpha-beta) | Vishing defence as a game | Minimax, alpha-beta, move ordering | Trusted a sabotaged heuristic; no move ordering |
-| [04](04-first-order-logic) | Social-engineering text analysis | FOL, Horn clauses, forward/backward chaining | Cyclic rules → infinite loop; unsafe negation |
+| [04](04-first-order-logic) | Social-engineering text analysis | FOL, Horn clauses, forward/backward chaining | Cyclic rules; unsafe negation treated unknown as safe |
 | [05](05-planning-verification) | Agent plan validation | STRIPS, HTN, symbolic verification | Plans that skip preconditions, ignore tool failure |
-| [06](06-bayes-pomdp) | Intervention under uncertainty | Bayes nets, value of information, POMDP | Treated a noisy alarm as proof; no information gathering |
+| [06](06-bayes-pomdp) | Acting under uncertainty | Bayes nets, value of information, POMDP | Treated a noisy alarm as proof; never gathered information |
 
 ## Why this is worth a look
 
-The interesting part is not that an LLM makes mistakes — it is that the mistakes
-are **systematic and repeated across problem types**. The same failure mode shows
-up in three separate experiments:
+Not because a model makes mistakes — because the mistakes are **systematic and
+repeat across problem types.** The same three failures appear in more than one
+experiment:
 
-- **The state is under-specified.** In 01 and 05 the model tracks the current node
-  or the current action, but not the history that changes future cost. This is one
-  bug wearing two costumes.
-- **The cost function is missing a term.** 01 forgets the quarantine penalty, 02
-  forgets the objective function entirely, 06 forgets the cost of a false alarm.
-- **The loop is not guarded.** 02 and 04 both hang, and both hang for the same
-  reason: nothing tracks what has already been visited.
+**The state is under-specified.** In 01 and 05 the model tracks the current node or
+the current action, but not the history that changes future cost. One bug wearing
+two costumes.
 
-Once you know the pattern, the fix is quick — and that is the useful takeaway.
-A model that produces plausible-looking code needs a reviewer who knows what to
-look for, not a reviewer who reads line by line.
+**The cost function is missing a term.** 01 forgets the quarantine penalty, 02
+forgets the objective entirely, 06 forgets the cost of a false alarm.
+
+**The loop is unguarded.** 02 and 04 both hang, for the same reason: nothing tracks
+what has already been visited.
+
+Once you know the pattern the fix is quick, and that is the useful takeaway: code
+that looks plausible needs a reviewer who knows where to look, not one who reads
+line by line.
 
 ## Results at a glance
 
-**01 — Dynamic A\*** (12 scenarios, 20–50 nodes): the raw LLM path costs up to
-**91.9% more** than the corrected one in high-volatility scenarios.
+**01 — Dynamic A\*** (12 scenarios, 20–150 nodes): the static baseline costs up to
+**142% more** than the corrected model, and the gap widens with alarm volatility —
+1% at low, 92% at high on the small graph. The raw LLM code is sometimes better
+than the baseline and sometimes worse; it carries half the idea and applies it
+wrongly, which is harder to catch than having no idea at all.
 
-**02 — Weighted CSP** (5 scenarios): the corrected solver finds a solution in
-**10.9 ms** where the raw version does not terminate at all.
+**02 — Weighted CSP** (5 scenarios, 83 variables): the corrected solver answers in
+**10.9 ms** where the raw version does not terminate. Three of five scenarios hit
+the time limit — the answer is a good-enough relaxation, not a proven optimum, and
+the README says so.
 
 **03 — Alpha-beta** (10 scenarios): move ordering cuts expanded nodes from **329
-to 49** (6.7×) and still reaches the same decisions.
+to 49** with no change in the decision. But the sabotaged heuristic and the fixed
+one chose identically in all 10 scenarios — the experiment does not test what it
+set out to test, and the README says that too.
 
-**04 — First-order logic** (4 rule sets): the fixed rule set produces **0
-contradictions** and 45 facts, against 8 contradictions and 848 facts from the
-naive chaining loop.
+**04 — First-order logic** (4 rule sets): the fixed set produces **0
+contradictions** and 45 facts, against 8 contradictions and 848 facts from the naive
+chaining loop. Either fix alone is insufficient: safe chaining on broken rules is
+fast and wrong, correct rules with naive chaining never terminate.
 
-**05 — Plan verification**: 8 scenarios × 5 plan structures, comparing failure
-detection across raw LLM plans, STRIPS, HTN and local repair.
+**05 — Plan verification** (8 scenarios × 5 structures): precondition checking
+catches E3/E4/E7 but cannot catch a premature success claim — that failure is a
+claim about the world, not about the plan, and no static check can see it.
 
-**06 — Bayes / POMDP**: 12 scenarios × 9 structures, expected utility of acting
-versus gathering information first.
+**06 — Bayes / POMDP** (12 scenarios × 9 structures): the value-of-information
+calculation says, in numbers, what experienced responders know: sometimes the
+correct response to an alarm is *not to act on it yet*, and sometimes it is to act
+immediately because the test costs more than the uncertainty it removes.
 
 ## What is in each folder
 
@@ -65,29 +78,21 @@ versus gathering information first.
 01-dynamic-astar/
 ├── README.md          the problem, the failure, the fix, the numbers
 ├── src/
-│   ├── dynamic_astar_raw_llm.py    what the model produced
-│   └── dynamic_astar_fixed.py      the corrected implementation
-├── results/           raw measurement output (CSV)
+│   ├── raw_llm_code.py    what the model produced
+│   └── fixed_code.py      the corrected implementation
+├── results/           raw measurement output
 └── figures/           plots generated from those results
 ```
 
-Folders 02–04 also include the starter module the fix imports, so the code runs
-standalone. 05 and 06 were notebook-only; the code is extracted and kept as-is.
+02–04 also include the starter module the fix imports, so everything runs
+standalone. 05 and 06 were notebook-only; the code is extracted and kept in cell
+order.
 
 ## Running it
 
-Python 3.10+ with `numpy`, `pandas`, `matplotlib`, `seaborn`. All five runnable
-experiments were executed before publishing; each writes its own results file and
-figures.
-
-```bash
-cd 01-dynamic-astar/src
-python fixed_code.py
-```
-
-The scripts generate their own inputs (synthetic topologies, scenario cards), so
-nothing has to be set up first. 02 and 03 copy their data files from `../results/`
-automatically.
+Python 3.10+ with `numpy`, `pandas`, `matplotlib`, `seaborn`. Every runnable
+experiment was executed before publishing, and 01 and 03 regenerate their README
+tables cell for cell.
 
 | Experiment | Entry point |
 |---|---|
@@ -97,12 +102,17 @@ automatically.
 | 05 | `05-planning-verification/src/planning_verification.py` |
 | 06 | `06-bayes-pomdp/src/bayes_pomdp_decision.py` |
 
-Experiment 04 is Prolog rule files, not a Python script — load them in SWI-Prolog,
-or read them alongside the Python chaining engine in `starter_fol` (in the
-notebook-derived sources).
+```bash
+cd 01-dynamic-astar/src
+python fixed_code.py
+```
 
-Scripts that reproduce a measurement write `results_reproduced.csv` so they cannot
-overwrite the original `results/results.csv` that the numbers above come from.
+Experiment 04 is Prolog rule files, not a Python script — load them in SWI-Prolog
+or read them beside the chaining engine.
+
+**Reproducibility.** 01 and 03 reproduce their tables exactly (72 and 50 cells
+checked). Scenario S10 in 03 randomises its own inputs, so a seed is pinned in the
+script to keep that row stable; without it the row changes every run.
 
 ## Licence
 
