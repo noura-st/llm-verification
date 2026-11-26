@@ -1,6 +1,0 @@
-Kod,Eylem,Risk Azaltma,Güven Etkisi,Maliyet
-D1,İzlemeye devam et,0,0,0
-D2,Düşük seviye uyarı ver,-10,-5,2
-D3,Bağımsız doğrulama öner,-20,-10,5
-D4,Hassas bilgi paylaşımını engelle,-30,-15,8
-D5,Görüşmeyi sonlandırmayı öner,-40,-25,12
