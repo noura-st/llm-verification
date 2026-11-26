@@ -1,4 +1,4 @@
-# LLM (Gemini) Tarafından Üretilen Ham Kod (Hatalı Sürüm)
+# Raw LLM output (the version with the errors)
 import heapq
 
 def astar_llm_raw(graph, start, target):
