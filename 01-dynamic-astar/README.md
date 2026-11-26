@@ -105,17 +105,12 @@ figures/node_expansion.png     search effort
 figures/optimality_gap.png     the gap, which is the real result
 ```
 
-## Running it
+## Environment
 
-```bash
-cd 01-dynamic-astar/src
-pip install numpy pandas matplotlib seaborn
-python fixed_code.py
-```
+**Python 3.10+** with `numpy`, `pandas` and `matplotlib`. The script generates
+its own network topologies, so there is nothing to download. Running it reproduces
+the table above cell for cell — 72 values checked against a fresh run.
 
-Generates the synthetic topologies, runs all 12 scenarios and writes `results.csv`
-plus the three figures. Running it reproduces the table above cell for cell — the
-committed `results/results.csv` and a fresh run agree on all 72 values.
 
 ## Where a finer version would go
 

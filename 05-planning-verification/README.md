@@ -121,12 +121,8 @@ A verifier cannot answer that question. Only the runtime state can.
 src/planning_verification.py   domain, planner, verifier, recovery comparison
 ```
 
-One file, no data dependencies:
-
-```bash
-cd 05-planning-verification/src
-python planning_verification.py
-```
+**Python 3.8+**, standard library only — no packages to install. The domain,
+planner and verifier are all in one file and generate their own scenarios.
 
 ## What I would take further
 

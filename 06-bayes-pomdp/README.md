@@ -97,10 +97,8 @@ mind".
 src/bayes_pomdp_decision.py   belief update, Bayes net, VOI, decision table
 ```
 
-```bash
-cd 06-bayes-pomdp/src
-python bayes_pomdp_decision.py
-```
+**Python 3.8+**, standard library only — no packages to install. The priors,
+likelihoods and costs are defined at the top of the file.
 
 ## What I would take further
 

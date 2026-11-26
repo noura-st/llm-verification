@@ -99,17 +99,15 @@ figures/iterasyon_analizi.png    iterations and loop behaviour
 figures/celiski_analizi.png      contradiction count by rule set
 ```
 
-## Running it
+## Environment
 
-```bash
-cd 04-first-order-logic
-pip install pandas matplotlib
-python src/starter_fol.py
-```
+The rule sets are **Prolog** — no Python, no packages. They load in **SWI-Prolog**
+8.x, e.g. `swipl rules_fixed.pl`, and can be queried directly with
+`?- high_risk(m1).`
 
-The `.pl` files are readable on their own — they are plain Prolog clauses and will
-load in SWI-Prolog if you want to query them directly rather than through the Python
-engine.
+`results/messages.csv` holds the extracted features and `results/results.csv` the
+four rule-set comparison, so the numbers can be read without a Prolog install.
+
 
 ## What I would do differently
 

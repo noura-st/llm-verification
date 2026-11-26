@@ -100,16 +100,16 @@ figures/risk_maliyeti_grafik.png    relaxation cost by scenario difficulty
 figures/calisma_suresi_grafik.png   solve time by scenario difficulty
 ```
 
-## Running it
+## Environment
 
-```bash
-cd 02-weighted-csp
-pip install pandas matplotlib seaborn
-python src/fixed_solution.py
-```
+**Python 3.10+** with `pandas`, `matplotlib` and `seaborn`. The instance files
+(`users.csv`, `resources.csv`, `segments.csv`, `constraints.json`, `scenarios.json`)
+ship in `results/` and are copied across automatically.
 
-`fixed_solution.py` imports `starter_csp`, which is the unmodified solver core —
-that split is deliberate, so you can see what I changed and what I did not.
+Three of the five scenarios finish on the solver's five-second limit rather than on
+optimality, so their reported relaxation is the best found within budget, not a
+proven optimum.
+
 
 ## Where the next version could go
 

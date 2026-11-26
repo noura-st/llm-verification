@@ -93,31 +93,26 @@ immediately because the test costs more than the uncertainty it removes.
 standalone. 05 and 06 were notebook-only; the code is extracted and kept in cell
 order.
 
-## Running it
+## Environment
 
-Python 3.10+ with `numpy`, `pandas`, `matplotlib`, `seaborn`. Every runnable
-experiment was executed before publishing, and 01 and 03 regenerate their README
-tables cell for cell.
+**Python 3.10+** with `numpy`, `pandas`, `matplotlib` and `seaborn`. Nothing else —
+no GPU, no datasets to download, no API keys. Experiments 01, 02 and 03 generate
+their own inputs on every run.
 
-| Experiment | Entry point |
-|---|---|
-| 01 | `01-dynamic-astar/src/fixed_code.py` |
-| 02 | `02-weighted-csp/src/fixed_solution.py` |
-| 03 | `03-minimax-alpha-beta/src/fixed_solution.py` |
-| 05 | `05-planning-verification/src/planning_verification.py` |
-| 06 | `06-bayes-pomdp/src/bayes_pomdp_decision.py` |
+| # | Module | What it does |
+|---|---|---|
+| 01 | `01-dynamic-astar/src/fixed_code.py` | 12 scenarios, generates synthetic topologies |
+| 02 | `02-weighted-csp/src/fixed_solution.py` | 5 scenarios, 83 variables |
+| 03 | `03-minimax-alpha-beta/src/fixed_solution.py` | 10 scenarios at depth 4 |
+| 05 | `05-planning-verification/src/planning_verification.py` | planner + verifier + recovery |
+| 06 | `06-bayes-pomdp/src/bayes_pomdp_decision.py` | belief update, VOI, decision table |
 
-```bash
-cd 01-dynamic-astar/src
-python fixed_code.py
-```
+Experiment 04 is Prolog rule files rather than a Python script.
 
-Experiment 04 is Prolog rule files, not a Python script — load them in SWI-Prolog
-or read them beside the chaining engine.
-
-**Reproducibility.** 01 and 03 reproduce their tables exactly (72 and 50 cells
-checked). Scenario S10 in 03 randomises its own inputs, so a seed is pinned in the
-script to keep that row stable; without it the row changes every run.
+**Reproducibility.** 01 and 03 regenerate their README tables exactly — 72 and 50
+cells checked against a fresh run. Scenario S10 in 03 randomises its own inputs, so
+a seed is pinned in the script to keep that row stable; without it the row changes
+every run.
 
 ## Licence
 

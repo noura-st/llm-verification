@@ -95,13 +95,15 @@ figures/move_ordering_etkisi.png    nodes before and after ordering
 figures/heuristik_farki.png         the heuristic comparison (all zeros - see above)
 ```
 
-## Running it
+## Environment
 
-```bash
-cd 03-minimax-alpha-beta
-pip install pandas matplotlib
-python src/fixed_solution.py
-```
+**Python 3.10+** with `pandas` and `matplotlib`. The action tables and scenario
+cards ship in `results/` and are copied across automatically. Search depth is fixed
+at 4 plies.
+
+Scenario S10 randomises its own starting values, so a seed is pinned in the script
+to keep that row reproducible; without it the row changes every run.
+
 
 ## Where the next version could go
 
