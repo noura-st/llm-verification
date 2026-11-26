@@ -1,0 +1,5 @@
+Hata Kodu,Hata Türü,Açıklama,Çözüm
+E3,Hard-soft ayrımı yok,LLM tüm kuralları tek bir check fonksiyonunda topladı,Hard ve soft kurallar iki ayrı fonksiyonda kontrol edildi.
+E10,Objective function yok,LLM toplam risk maliyetini hesaplayıp minimize etmedi,total_cost değişkeni eklendi ve minimum maliyeti bulan Branch and Bound mantığı kuruldu.
+E11,Context hatası,LLM Incident ve Maintenance modlarını dışarıda bıraktı,Sistem geneli modlar (IncidentMode vb.) CSP değişkenlerine dahil edildi.
+E2,Runtime error (Kombinatoryal Patlama),LLM 83 değişkenli sistemde sonsuz döngüye girdi,Arama algoritmasına 5 saniyelik time_limit eklendi.

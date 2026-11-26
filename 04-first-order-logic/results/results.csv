@@ -1,0 +1,4 @@
+Model,Uretilen_Fact_Sayisi,Iterasyon_Sayisi,Dongu_Tespiti,Celiski_Sayisi,Calisma_Suresi_ms
+Model B (Naive + Buggy),848,20,True,8,30.15
+Model C (Safe + Buggy),53,4,False,8,0.58
+Model G (Safe + Fixed Rules),45,2,False,0,0.4

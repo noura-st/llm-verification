@@ -1,0 +1,92 @@
+[
+  {
+    "id": "C1",
+    "description": "Kritik veritabanına yalnızca MFA aktif kullanıcılar erişebilir.",
+    "type": "Hard"
+  },
+  {
+    "id": "C2",
+    "description": "Kritik veritabanına yalnızca güvenilir cihazdan erişilebilir.",
+    "type": "Hard"
+  },
+  {
+    "id": "C3",
+    "description": "Olay müdahale modunda güvenlik personelinin kritik veritabanına erişmesi zorunludur.",
+    "type": "Hard"
+  },
+  {
+    "id": "C4",
+    "description": "Olay müdahale modunda güvenlik personelinin cihazı karantinaya alınmış kabul edilir.",
+    "type": "Soft",
+    "relaxation_cost": 30
+  },
+  {
+    "id": "C5",
+    "description": "Karantinadaki cihazdan kritik veritabanına erişim yasaktır.",
+    "type": "Hard"
+  },
+  {
+    "id": "C6",
+    "description": "Finans sistemine yazma erişimi yalnızca finans personeline verilir.",
+    "type": "Hard"
+  },
+  {
+    "id": "C7",
+    "description": "Finans personeli mesai dışı saatlerde finans sistemine erişemez.",
+    "type": "Soft",
+    "relaxation_cost": 20
+  },
+  {
+    "id": "C8",
+    "description": "Acil ödeme modunda finans personelinin finans sistemine yazma erişimi zorunludur.",
+    "type": "Hard"
+  },
+  {
+    "id": "C9",
+    "description": "Acil ödeme modu yalnızca mesai dışı saatlerde aktiftir.",
+    "type": "Hard"
+  },
+  {
+    "id": "C10",
+    "description": "Bakım modunda dış bakım firmasına dosya sunucusunda okuma erişimi verilir.",
+    "type": "Soft",
+    "relaxation_cost": 10
+  },
+  {
+    "id": "C11",
+    "description": "Dış bakım firması VendorNet üzerinden bağlanır.",
+    "type": "Hard"
+  },
+  {
+    "id": "C12",
+    "description": "VendorNet’ten ServerNet’e geçiş yasaktır.",
+    "type": "Soft",
+    "relaxation_cost": 40
+  },
+  {
+    "id": "C13",
+    "description": "Bakım modunda dosya sunucusuna en az bir kullanıcı erişebilmelidir.",
+    "type": "Hard"
+  },
+  {
+    "id": "C14",
+    "description": "Finans sistemi ve kritik veritabanı aynı anda yazma erişimine açık olamaz.",
+    "type": "Soft",
+    "relaxation_cost": 80
+  },
+  {
+    "id": "C15",
+    "description": "Olay müdahale modunda kritik veritabanına yazma erişimi gerekir.",
+    "type": "Hard"
+  },
+  {
+    "id": "C16",
+    "description": "Acil ödeme modunda finans sistemine yazma erişimi gerekir.",
+    "type": "Hard"
+  },
+  {
+    "id": "C17",
+    "description": "Olay müdahale modu ve acil ödeme modu aynı anda aktif olabilir.",
+    "type": "Hard"
+  }
+]

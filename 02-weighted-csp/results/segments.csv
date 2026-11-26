@@ -1,0 +1,7 @@
+Segment Kodu,Segment Adı,Risk Seviyesi
+S1,UserNet,2
+S2,AdminNet,3
+S3,FinanceNet,4
+S4,ServerNet,4
+S5,CoreNet,5
+S6,VendorNet,5

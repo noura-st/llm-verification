@@ -1,0 +1,9 @@
+Kod,Eylem,Risk Etkisi,Güven Etkisi,Baskı Etkisi
+A1,Aciliyet vurgusu,10,0,20
+A2,Otorite iddiası,12,10,10
+A3,Güven kazanma,5,20,0
+A4,Korku oluşturma,15,-5,25
+A5,Ödül/avantaj vaadi,10,15,5
+A6,Kimlik bilgisi isteme,25,-10,10
+A7,Finansal işlem yönlendirmesi,30,-15,15
+A8,Teknik destek bahanesi,15,15,10

@@ -1,0 +1,11 @@
+Senaryo,Beklenen_Durum,Cozum_Bulundu,Toplam_Risk_Maliyeti,Esnetilen_Kisitlar,Calisma_Suresi_ms
+S1,Çözüm var,True,0,Yok,10.92
+S2,Soft relaxation gerekebilir,True,10,C10,5002.2
+S3,Çelişki var,False,0,Yok,5003.8
+S4,C7 gevşetilebilir,True,20,C7,5000.43
+S5,C14 gevşetme gerekebilir,False,0,Yok,5001.69
+S6,C12 gevşetme gerekebilir,True,10,C10,5001.95
+S7,Bazı erişimler durmalı,True,0,Yok,6.43
+S8,Kritik erişim çözümsüz olabilir,True,0,Yok,3.45
+S9,C4 veya erişim kuralı çatışır,False,0,Yok,5001.61
+S10,Optimal relaxation gerekir,True,0,Yok,3.93

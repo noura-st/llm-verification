@@ -1,0 +1,11 @@
+Scenario,StartRisk,HBadDecision,HFixedDecision,DecisionDiffers,NodesUnordered,NodesOrdered,NodesPruned,OrderedAgreesWithUnordered
+S1,10,D1,D1,False,1332,50,14,False
+S2,20,D1,D1,False,1332,50,14,False
+S3,30,D1,D1,False,1332,50,14,False
+S4,40,D1,D1,False,1297,50,14,False
+S5,50,D1,D1,False,1233,50,14,False
+S6,60,D3,D3,False,1342,43,12,True
+S7,30,D1,D1,False,1332,50,14,False
+S8,70,D3,D3,False,699,36,10,True
+S9,80,D3,D3,False,222,36,10,True
+S10,-1,D1,D1,False,1332,50,14,False

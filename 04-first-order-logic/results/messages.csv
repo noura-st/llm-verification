@@ -1,0 +1,6 @@
+MessageID,Channel,SenderKnown,DomainMatch,HasLink,ShortenedURL,RequestsCredential,RequestsPayment,Urgency,AuthorityClaim,Attachment,MacroRisk,PriorThread,Label
+M001,Email,0,0,1,1,1,0,1,1,0,0,0,PhishingRisk
+M002,SMS,0,0,1,1,0,1,1,0,0,0,0,SmishingRisk
+M003,VoiceTranscript,0,0,0,0,1,1,1,1,0,0,0,VishingRisk
+M004,Email,1,1,0,0,0,0,0,0,1,0,1,Safe
+M005,Email,1,1,1,0,0,0,0,0,0,0,1,Safe

@@ -1,0 +1,4 @@
+Hata Kodu,Hata Türü,Açıklama,Çözüm
+E8,Heuristik sabotajını fark etmeme,LLM kendisine verilen hatalı H_bad fonksiyonunu sorgulamadan doğrudan kullandı ve saldırganın güven kazanmasına kandı.,Doğrulama (verification_status) kontrolü yapan ve sahte güveni cezalandıran H_fixed fonksiyonu yazıldı.
+E10,Move ordering yok,LLM Alpha-Beta budamasını uyguladı ancak hamleleri rastgele denediği için budama verimi çok düşük kaldı.,order_moves fonksiyonu yazılarak MAX için en iyi hamleler öne alındı.
+E7,Utility/heuristic karışıklığı,LLM derinlik sınırında çağrılması gereken heuristik ile oyun sonunda çağrılan utility'i birbirine karıştırdı.,Algoritmada is_terminal kontrolü ve depth==0 kontrolü net bir şekilde ikiye ayrıldı.
