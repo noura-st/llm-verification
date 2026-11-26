@@ -3,6 +3,8 @@
 Six experiments on one question: **when a language model writes the algorithm, how
 do you know it is right?**
 
+`Python` · `A*` · `CSP` · `minimax` · `first-order logic` · `STRIPS` · `Bayes/POMDP` · **6 experiments** · **every table reproducible from code**
+
 Each one takes a classical AI technique, has a model implement it, finds the
 specific ways that implementation is wrong — wrong state representation, static
 heuristics where they should be dynamic, missing cost terms, unguarded recursion —
