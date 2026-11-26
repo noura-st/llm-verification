@@ -117,11 +117,12 @@ Generates the synthetic topologies, runs all 12 scenarios and writes `results.cs
 plus the three figures. Running it reproduces the table above cell for cell — the
 committed `results/results.csv` and a fresh run agree on all 72 values.
 
-## What I would do differently
+## Where a finer version would go
 
-The discretisation into 5 alarm bins is coarse. It makes the state space small
-enough for A\* to finish, but it means two genuinely different alarm levels (0.79 and
-0.81) are the same state, and one of them triggers quarantine while the other does
-not. A finer grid, or a continuous state with a different search, would be more
-honest. I chose 5 because 10 made the search too slow to finish in the scenarios I
-had.
+**State granularity.** The alarm is discretised into 5 bins, which keeps the state
+space small enough for A\* to finish. The cost is resolution: 0.79 and 0.81 land in
+different bins and one triggers quarantine while the other does not, so the model's
+answer near a threshold depends on where the bucket edge falls. A finer grid, or a
+continuous-alarm formulation solved by a different search, would remove that
+artefact. Five was chosen because ten made the search too slow to finish on the
+larger graphs — a real trade, and worth stating rather than hiding.

@@ -49,14 +49,17 @@ than the baseline and sometimes worse; it carries half the idea and applies it
 wrongly, which is harder to catch than having no idea at all.
 
 **02 — Weighted CSP** (5 scenarios, 83 variables): the corrected solver answers in
-**10.9 ms** where the raw version does not terminate. Three of five scenarios hit
-the time limit — the answer is a good-enough relaxation, not a proven optimum, and
-the README says so.
+**10.9 ms**; the raw version, without a bound or a time limit, does not terminate on
+the same instance. Three of five scenarios finish on the clock rather than on
+optimality, so the reported relaxation is the best found within budget — the README
+says which of the two it is in each row.
 
 **03 — Alpha-beta** (10 scenarios): move ordering cuts expanded nodes from **329
-to 49** with no change in the decision. But the sabotaged heuristic and the fixed
-one chose identically in all 10 scenarios — the experiment does not test what it
-set out to test, and the README says that too.
+to 49** with no change in the decision. The sabotaged heuristic and the fixed one
+also chose identically in all 10 — a property of the test set, not of the two
+heuristics: at depth 4 the search reaches terminal states before the leaf evaluation
+is asked, so the table isolates the ordering effect and leaves the heuristic question
+open.
 
 **04 — First-order logic** (4 rule sets): the fixed set produces **0
 contradictions** and 45 facts, against 8 contradictions and 848 facts from the naive

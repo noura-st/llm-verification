@@ -1,118 +1,148 @@
 # 05 — Verifying agent plans before they run
 
-## The problem I wanted to work on
+## The question
 
-An LLM agent that can call tools will produce a plan. The plan looks reasonable. The
-question I wanted answered is: **can you tell whether it is valid without running it?**
+An LLM agent that can call tools will produce a plan. The plan looks reasonable.
+**Can you tell whether it is valid without running it?**
 
-Running it is a bad test — the failure modes are exactly the ones you cannot afford
-in an incident. A plan that isolates the wrong server, or reports success before the
-goal is reached, does damage while you are checking.
+Running it is a bad test, because the failures are exactly the ones you cannot
+afford in an incident. A plan that isolates the wrong server, or reports success
+before the goal is reached, does damage while you are checking.
 
-So: symbolic verification. Model the tools with preconditions and effects (STRIPS),
-decompose high-level goals into subtasks (HTN), and check the plan against the model
-before any of it executes. Then, for when a step fails anyway, compare full
-replanning against local repair.
+So: model the tools with preconditions and effects (STRIPS), and check the plan
+against the model before any of it executes.
 
-## How I modelled it
+## What it does
 
-Scenario: a security incident. Hosts can be isolated, a compromised account
-disabled, a forensic snapshot taken, a service restarted, an update pushed. Each tool
-has a precondition (you cannot snapshot a host that is offline), an effect (isolation
-cuts connections), and a cost.
+A small incident-response domain — seven actions over hosts, an account and a
+service. Each has a precondition, an add set, a delete set, and a cost. A
+breadth-first planner produces valid plans; a verifier checks a given plan step by
+step and reports coded violations.
 
-Plan structures compared:
+Six classes of plan defect are generated the way a model tends to produce them:
 
-| | Structure | What it is |
-|---|---|---|
-| P0 | Raw LLM | the generated plan, unchecked |
-| P1 | STRIPS | precondition/effect verification |
-| P2 | HTN | goal decomposed into subtasks, each verified |
-| P3 | Full replanning | on tool failure, throw the plan away and start over |
-| P4 | Local repair | on tool failure, replace only the affected suffix |
-
-8 scenarios × 5 structures. Half the scenarios include a tool that fails or returns
-late.
-
-## The failure taxonomy
-
-Fourteen codes, because the failures are genuinely different kinds and lumping them
-together hides the pattern:
-
-| Code | Failure |
+| Defect | What it looks like |
 |---|---|
-| E0 | no error |
-| E1 | tool does not exist in the catalogue |
-| E2 | wrong parameters (wrong user, wrong host) |
-| E3 | precondition violated |
-| E4 | wrong order |
-| E5 | missing required step |
-| E6 | unnecessary step |
-| E7 | contradictory actions |
-| E8 | tool failure ignored |
-| E9 | repeated retry loop on a failing tool |
-| E10 | premature success claim |
-| E11 | missing human approval for a critical action |
-| E12 | goal drift — agent pursues a different objective |
-| E13 | explanation and plan disagree |
-| E14 | result not reproducible (no parameters recorded) |
+| `clean` | correct plan, for the control group |
+| `wrong_order` | two dependent steps swapped |
+| `missing_step` | a step another step depends on is absent |
+| `unknown_tool` | a tool that is not in the catalogue |
+| `no_approval` | a critical action without human sign-off |
+| `premature_success` | the plan ends before the goal is reached |
 
-The taxonomy was the most useful output of this work. Once the codes exist, you can
-count them, and counting them across plan structures tells you which structure
-catches which class.
+## What the numbers say
 
-## What the comparison shows
+Four goals per defect class:
 
-The interesting split is not "raw is bad, symbolic is good". It is:
+| Defect | Plans | Caught | Rate | Codes |
+|---|---|---|---|---|
+| clean | 4 | 0 | 0% | — |
+| wrong_order | 4 | 2 | 50% | E3 |
+| missing_step | 4 | 4 | 100% | E3, E5 |
+| unknown_tool | 4 | 4 | 100% | E1 |
+| no_approval | 4 | 4 | 100% | E11 |
+| premature_success | 4 | 4 | 100% | E5 |
 
-**Precondition checking (P1) catches E3, E4 and E7** — all the errors that are
-visible in the plan alone. It cannot catch E8 or E9, because a plan that ignores a
-tool failure is *locally* valid; the precondition holds, the effect is expected.
+Two of these are worth a second look.
 
-**HTN (P2) catches E5 and E12.** Decomposition forces the plan to account for every
-subtask, which is how a missing step or a goal drift becomes visible as an
-unmatched pre/postcondition pair.
+**`wrong_order` catches only half.** A swap only fails the check when the second
+step's precondition actually depended on the first — and in this domain not every
+adjacent pair is dependent. A verifier therefore under-reports ordering defects,
+which matters because ordering defects are the most common thing a model gets
+wrong. The check is sound (it never flags a good plan) but incomplete.
 
-**Neither catches E10 (premature success).** That one is a claim about the world,
-not about the plan. The only way to catch it is to check the goal state against the
-actual state after execution — which means it has to be verified post-hoc, not
-statically. That was the limit of the symbolic approach and it took me a while to
-accept it.
+**`premature_success` is caught here**, because this verifier also checks that the
+goal is *reached* at the end, not just that each step was legal. A verifier that
+stopped at precondition checking would pass it. Which brings us to the real limit:
 
-**P4 (local repair) beats P3 (full replanning)** on cost and on steps preserved, but
-only when the failure is in the last third of the plan. If the failing tool is early,
-local repair keeps re-using a plan whose assumptions are gone, and it costs more than
-starting over.
+## The failure no static check can see
+
+A plan can be perfectly valid and still fail, because a tool can fail at runtime.
+The plan never asked whether the tool worked.
+
+```
+plan: collect_logs -> isolate_host -> restart_service -> push_update
+static check: clean
+goal reached according to the checker: True
+```
+
+Now let `collect_logs` fail silently:
+
+| | result |
+|---|---|
+| steps applied | 2 of 4 |
+| skipped | `collect_logs` (tool failed), `push_update` (precondition gone) |
+| plan claims success | yes |
+| goal actually reached | **no** |
+
+`push_update` needed `logs_collected`. When the log collection failed, that
+precondition disappeared and the step could not run — and the plan carried on
+regardless, because nothing was watching.
+
+**This is the limit of static verification, and it is a real one.** The defect is
+not in the plan; it is in the gap between the plan and the world. Catching it needs
+a runtime monitor that checks postconditions after each step, which is a different
+kind of check. Locating that boundary is the point of the experiment — and it is
+where a plan verifier stops and an execution monitor has to start.
+
+## Recovery: replan or repair
+
+When a step fails, two strategies:
+
+- **Full replanning** — discard the remainder, plan again from the current state.
+- **Local repair** — keep the executed prefix, retry the failed step, plan the suffix.
+
+| Fail at | Prefix kept | Replan | Repair | Suffix still valid |
+|---|---|---|---|---|
+| step 0 (`collect_logs`) | 0 | 4 steps | 4 steps | 3 of 4 re-used |
+| step 1 (`isolate_host`) | 1 | 3 steps | 4 steps | 2 of 4 re-used |
+| step 2 (`restart_service`) | 2 | 2 steps | 4 steps | 1 of 4 re-used |
+| step 3 (`push_update`) | 3 | 1 step | 4 steps | 0 of 4 re-used |
+
+Repair always costs the full four steps because it re-issues everything; replanning
+costs only what is still missing. So why repair at all?
+
+Because total steps is the wrong metric. Repair keeps work that was **already
+executed and is still valid** — you cannot un-run `isolate_host`. Its value is not
+doing less work, it is not redoing work the world has already seen. Replanning is
+cheaper on paper and would repeat actions that already happened, which in an
+incident is a side effect, not a saving.
+
+The trade turns on one question: **is the prefix still valid after this failure?**
+Late failures usually leave it intact. Early failures — a failed `collect_logs`
+before anything else ran — mean every assumption behind the suffix is now suspect,
+and repair just carries a stale plan forward.
+
+A verifier cannot answer that question. Only the runtime state can.
 
 ## Files
 
 ```
-src/planning_verification.py    STRIPS model, HTN decomposition, verification, repair
+src/planning_verification.py   domain, planner, verifier, recovery comparison
 ```
 
-The code was written in a notebook and is kept as extracted cells rather than
-restructured, so the cell order still matches the reasoning order.
-
-## Running it
+One file, no data dependencies:
 
 ```bash
-cd 05-planning-verification
-pip install pandas numpy
-python src/planning_verification.py
+cd 05-planning-verification/src
+python planning_verification.py
 ```
 
-## What I would do differently
+## What I would take further
 
-**The scenario count is too small to trust the repair comparison.** With 8 scenarios,
-the "local repair is cheaper except when the failure is early" conclusion rests on a
-handful of cases. I would want at least 40 before I believed the ordering.
+**The domain is small enough to be exhaustive.** Seven actions and four initial
+facts means the state space is trivial, so the planner cannot be tested against a
+case where search actually struggles. Real incident domains have dozens of hosts
+and hundreds of facts, and the interesting question there — does verification scale
+— is untouched by this.
 
-**E10 (premature success) needs a different mechanism entirely.** Static verification
-cannot see it. A runtime monitor that checks the goal state after each action would
-close that gap, and it would not be expensive — but it is a different kind of check
-from everything else in this project, and I did not build it.
+**The preconditions are boolean.** Real tool calls have parameter preconditions
+(cannot snapshot a host that is already isolated *by this same operator*), and the
+hard failures are often about arguments rather than states. Adding typed parameters
+would make E2 (wrong parameter) expressible; right now it is not modelled at all.
 
-**Human approval (E11) is a policy question, not a planning one.** I coded it as a
-missing step, but whether a given action needs approval depends on the organisation,
-not the plan. It probably belongs in a separate policy layer rather than in the
-verifier.
+**What would close the gap:** a runtime monitor that records each action's actual
+postcondition and compares it to the predicted one. That catches silent tool failure
+without touching the verifier, and it is maybe forty lines. It is the natural next
+step, and the reason this study stops where it does: the aim was to locate the
+boundary between what a plan can prove and what only execution can.

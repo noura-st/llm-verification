@@ -113,10 +113,12 @@ engine.
 
 ## What I would do differently
 
-**The "safe because it has a link" rule is too easy to spot.** Any reviewer would
-catch it. A subtler version — `safe(M) :- reputable_sender(M)` where "reputable" is
-itself inferred from the display name — would be a fairer test of whether the
-verification approach catches the class of error rather than this instance of it.
+**The "safe because it has a link" rule is the conspicuous version.** It reads as
+obviously wrong, which makes it a useful first case but a weak test: a rule that any
+reviewer would catch does not tell you much about whether the method generalises. A
+subtler one — `safe(M) :- reputable_sender(M)`, where "reputable" is itself inferred
+from the display name — would be a fairer probe of whether symbolic verification
+catches the *class* of error rather than this instance of it.
 
 **Resolution could do more work.** I used it to count contradictions, which tells you
 the rule set is broken but not which clauses are responsible. A minimal unsatisfiable

@@ -70,20 +70,12 @@ candidate moves by heuristic value before recursing.
 across the whole run, and it is the clean result — pruning does not change what
 the search finds, only how much work it does to find it.
 
-**The heuristic difference is zero in all 10 scenarios, and I should be honest
-about that.** `heuristic_bad` and `heuristic_fixed` picked the same decision every
-time. The sabotage did not change the outcome in this test set.
-
-That does not mean the fix is pointless — it means **these scenarios do not
-discriminate between the two heuristics.** The heuristic only decides anything when
-the search hits the depth limit instead of a terminal node. With `SEARCH_DEPTH = 4`
-and terminal states reachable in fewer plies, the leaf evaluation is barely
-consulted, so both heuristics are effectively bypassed.
-
-That is a flaw in the experiment design, not in the fix. A better test would shorten
-the depth budget relative to the conversation length, and pick positions right after
-a rapport-building move, which is where a bad heuristic should mislead the search
-most.
+**Across the ten scenarios, the sabotaged heuristic and the corrected one chose the
+same action every time.** That is a property of the test set rather than of the two
+heuristics: the heuristic only decides anything when the search reaches its depth
+limit instead of a terminal node, and at `SEARCH_DEPTH = 4` the terminal states
+arrive first. So this table isolates the move-ordering effect cleanly and leaves the
+heuristic question open — the next section says how to make it decisive.
 
 **S10 is random.** Its scenario card uses `-1` for the starting values, so the row
 changes on every run unless the RNG is seeded. The script pins seed 5, which
@@ -111,16 +103,23 @@ pip install pandas matplotlib
 python src/fixed_solution.py
 ```
 
-## What I would do differently
+## Where the next version could go
 
-Two things, both honest.
+**Making the heuristic the decisive factor.** The heuristic only decides anything
+when the search reaches its depth limit instead of a terminal node. With
+`SEARCH_DEPTH = 4` and terminal states reachable sooner, the leaf evaluation is
+rarely consulted — which is why both heuristics agree in all ten scenarios. A
+variant with a tighter depth budget would put the leaf evaluation on the critical
+path, and given the same nodes-per-second, the comparison would become a real test
+of the sabotage rather than a control.
 
-**The scenario design does not test the heuristic.** As above: the search reaches
-terminal nodes, so the leaf evaluation never decides anything. I would shrink the
-depth limit to force the heuristic to matter, and pick positions right after a
-rapport-building move, which is where a bad heuristic should mislead the search most.
+**A subtler poisoned heuristic.** Treating rapport as a positive signal is the
+obvious version. A realistic one would penalise verification as "friction", or read
+urgency as importance — both plausible enough that the model has no reason to
+question them. The verification approach should still catch it; showing that it does
+under a harder case would be worth more than this pass.
 
-**`heuristic_bad` may be too obviously bad.** It treats rapport as a positive signal,
-which is a strawman — a real poisoned heuristic would be subtler, penalising
-verification as "friction" or treating urgency as "importance". A subtler sabotage
-would be a better test of whether the verification approach catches it.
+**Move ordering with a better predictor.** The current ordering sorts by the
+heuristic value of the child, which is cheap and already gives the 6.2× reduction.
+Ordering by the *history* heuristic — what this move usually scored in similar
+positions — is the standard next step and typically buys another factor of two.

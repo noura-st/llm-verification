@@ -111,12 +111,22 @@ python src/fixed_solution.py
 `fixed_solution.py` imports `starter_csp`, which is the unmodified solver core —
 that split is deliberate, so you can see what I changed and what I did not.
 
-## What I would do differently
+## Where the next version could go
 
-The 5-second limit is doing a lot of quiet work here. Three of five scenarios hit it,
-which means the answer depends on how fast the machine is, and a slower machine
-could return a different relaxation. That is not reproducible in the way it should be.
+**Replacing the time limit with a bound.** Three of five scenarios terminate on the
+clock rather than on optimality, which means the reported relaxation is "the best
+found in five seconds" and would shift on slower hardware. A branch and bound with a
+stronger initial upper bound would finish inside the budget and turn the answer into
+a proven optimum instead of a time-boxed one. The limit is what made the solver usable
+on 83 variables; it is also the one thing standing between this and a reproducible
+result.
 
-A proper branch and bound with a good initial upper bound would finish inside the
-limit. I added the time limit because the alternative was an answer that never
-arrived — a pragmatic fix, not a good one.
+**Cost model calibration.** The soft-constraint weights are hand-picked. A real
+deployment would derive them from incident history — how often a given relaxation
+actually caused a problem. The structure would not change; only the numbers, and
+therefore which constraint the solver chooses to bend first.
+
+**Scaling the instance.** 83 variables with 3-value domains is already at the edge of
+what plain backtracking handles in seconds. Adding time as a dimension (the same user
+at 09:00 and at 02:00 are different decisions) multiplies the space by the number of
+slots. That is where a real CSP library or a SAT encoding would earn its place.
